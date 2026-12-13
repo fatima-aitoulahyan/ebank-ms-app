@@ -1,4 +1,4 @@
-package net.aitoulahyan.creditservice.dtos;
+package net.aitoulahyan.creditservice.events;
 
 import net.aitoulahyan.creditservice.enums.CreditSource;
 

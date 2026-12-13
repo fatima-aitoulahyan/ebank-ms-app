@@ -4,7 +4,9 @@ import org.example.customerservice.entities.Customer;
 import org.example.customerservice.repository.CustomerRepository;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -25,5 +27,9 @@ public class CustomerService {
     @McpTool(description = "save new customer")
     public Customer addCustomer(@McpToolParam(description = "customer a save in database") Customer customer){
         return customerRepository.save(customer);
+    }
+    public Customer findByKeycloakId(String keycloakId) {
+        return customerRepository.findByKeycloakId(keycloakId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client inconnu"));
     }
 }

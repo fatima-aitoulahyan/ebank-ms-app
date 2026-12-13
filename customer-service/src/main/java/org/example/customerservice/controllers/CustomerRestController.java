@@ -30,7 +30,6 @@ public class CustomerRestController {
 
     @GetMapping("/customers/by-keycloak/{sub}")
     public Customer byKeycloak(@PathVariable String sub) {
-        return repo.findByKeycloakId(sub)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client inconnu"));
+        return customerService.findByKeycloakId(sub);
     }
 }

@@ -1,3 +1,3 @@
-package net.aitoulahyan.creditservice.dtos;
+package net.aitoulahyan.creditservice.events;
 
 public record OutboxEvent(String topic, CreditEvent event) {}
