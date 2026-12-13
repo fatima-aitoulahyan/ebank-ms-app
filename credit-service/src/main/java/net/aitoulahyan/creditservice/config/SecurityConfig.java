@@ -30,7 +30,8 @@ public class SecurityConfig {
                 .httpBasic(b -> b.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
-                        // Swagger accessible sans authentification
+
+                        // Swagger
                         .requestMatchers(
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
@@ -39,6 +40,9 @@ public class SecurityConfig {
 
                         // Actuator
                         .requestMatchers("/actuator/health").permitAll()
+
+                        // MCP : test temporaire sans JWT
+                        .requestMatchers("/mcp", "/mcp/**").permitAll()
 
                         // Autres endpoints protégés par Keycloak
                         .anyRequest().authenticated()
