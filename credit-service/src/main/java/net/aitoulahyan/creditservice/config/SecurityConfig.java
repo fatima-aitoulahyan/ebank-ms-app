@@ -1,3 +1,4 @@
+
 package net.aitoulahyan.creditservice.config;
 
 import org.springframework.context.annotation.Bean;
@@ -12,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.oauth2.jwt.Jwt;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -28,17 +30,38 @@ public class SecurityConfig {
                 .httpBasic(b -> b.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
+                        // Swagger accessible sans authentification
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+
+                        // Actuator
                         .requestMatchers("/actuator/health").permitAll()
-                        .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter())));
+
+                        // Autres endpoints protégés par Keycloak
+                        .anyRequest().authenticated()
+                )
+                .oauth2ResourceServer(o ->
+                        o.jwt(j -> j.jwtAuthenticationConverter(converter()))
+                );
+
         return http.build();
     }
 
     private Converter<Jwt, AbstractAuthenticationToken> converter() {
         return jwt -> {
             Map<String, Object> realm = jwt.getClaim("realm_access");
-            Collection<String> roles = realm == null ? List.of() : (Collection<String>) realm.get("roles");
-            var authorities = roles.stream().map(r -> new SimpleGrantedAuthority("ROLE_" + r)).toList();
+
+            Collection<String> roles = realm == null
+                    ? List.of()
+                    : (Collection<String>) realm.get("roles");
+
+            var authorities = roles.stream()
+                    .map(r -> new SimpleGrantedAuthority("ROLE_" + r))
+                    .toList();
+
             return new JwtAuthenticationToken(jwt, authorities);
         };
     }

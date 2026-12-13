@@ -44,6 +44,7 @@ public class CreditService {
                 .id(UUID.randomUUID().toString())
                 .reference("CR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
                 .ownerSub(ownerSub).customerId(c.getId())
+                .customer(c)
                 .amount(amount).durationMonths(months)
                 .status(CreditStatus.PENDING).source(source)
                 .submittedAt(LocalDateTime.now()).build();
@@ -54,19 +55,30 @@ public class CreditService {
 
     @Transactional
     public CreditRequest decide(String reference, DecisionDto d, String advisor) {
+
         CreditRequest r = repo.findByReference(reference)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() ->
+                        new ResponseStatusException(HttpStatus.NOT_FOUND));
+
         if (r.getStatus() != CreditStatus.PENDING)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Demande déjà traitée");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Demande déjà traitée");
+
         if (d.status() == CreditStatus.PENDING)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Décision invalide");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Décision invalide");
+
         r.setStatus(d.status());
         r.setDecisionReason(d.reason());
         r.setDecidedBy(advisor);
         r.setDecidedAt(LocalDateTime.now());
+
         repo.save(r);
-        publisher.publishEvent(event("CREDIT_DECIDED", "credit.decided", r));
-        return r;
+
+        publisher.publishEvent(
+                event("CREDIT_DECIDED", "credit.decided", r));
+
+        return enrich(r);
     }
 
     public DashboardDto dashboard(LocalDateTime from, LocalDateTime to) {
