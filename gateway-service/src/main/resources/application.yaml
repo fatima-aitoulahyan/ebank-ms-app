@@ -1,26 +1,34 @@
+
 spring:
   cloud:
     gateway:
       server:
         webflux:
           globalcors:
+            add-to-simple-url-handler-mapping: true
             cors-configurations:
               '[/**]':
-                allowedOrigins: "*"
-                allowedMethods: "*"
-                allowed-headers: "*"
+                allowedOrigins:
+                  - "http://localhost:4200"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - "*"
+                allowCredentials: true
 
-#spring:
-#  cloud:
-#    gateway:
-#      server:
-#        webflux:
-#          routes:
-#            - id: r1
-#              uri : http://localhost:8058
-#              predicates:
-#                - Path=/customers/**
-#            - id: r2
-#              uri: http://localhost:8057
-#              predicates:
-#                - Path=/accounts/**
+          routes:
+            - id: credit-service
+              uri: lb://credit-service
+              predicates:
+                - Path=/api/credits/**
+
+            - id: ebank-bot
+              uri: lb://EBANK-BOT
+              predicates:
+                - Path=/EBANK-BOT/**
+              filters:
+                - StripPrefix=1

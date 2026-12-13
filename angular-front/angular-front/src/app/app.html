@@ -1,42 +1,55 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#">Navbar</a>
+    <a class="navbar-brand" routerLink="/">E-Bank</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
+
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <a class="nav-link active" aria-current="page" href="#">Home</a>
+          <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/accounts">accounts</a>
+          <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Accounts</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/bot">Bot</a>
+          <a class="nav-link" routerLink="/bot" routerLinkActive="active">Bot</a>
         </li>
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-            Dropdown
-          </a>
-          <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
-            <li><a class="dropdown-item" href="#">Action</a></li>
-            <li><a class="dropdown-item" href="#">Another action</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#">Something else here</a></li>
-          </ul>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">Disabled</a>
-        </li>
+
+        <!-- Espace client : crédit -->
+        @if (auth.hasRole('CLIENT')) {
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="creditDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Crédit
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="creditDropdown">
+              <li><a class="dropdown-item" routerLink="/credits/new">Demander un crédit</a></li>
+              <li><a class="dropdown-item" routerLink="/credits/mine">Mes demandes</a></li>
+              <li><a class="dropdown-item" routerLink="/credits/notifications">Notifications</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" routerLink="/credits/telegram">Associer Telegram</a></li>
+            </ul>
+          </li>
+        }
+
+        <!-- Espace conseiller -->
+        @if (auth.hasRole('ADVISOR')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/advisor/credits" routerLinkActive="active">Espace conseiller</a>
+          </li>
+        }
       </ul>
-      <form class="d-flex">
-        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-success" type="submit">Search</button>
-      </form>
+
+      <!-- Utilisateur connecté -->
+      <div class="d-flex align-items-center">
+        <span class="navbar-text me-3">{{ auth.username }}</span>
+        <button class="btn btn-outline-danger" type="button" (click)="auth.logout()">Déconnexion</button>
+      </div>
     </div>
   </div>
 </nav>
-<router-outlet>
 
-</router-outlet>
+<div class="container mt-4">
+  <router-outlet />
+</div>
