@@ -21,12 +21,13 @@ sécurité **Keycloak / OAuth 2.0**, et assistant IA relié aux microservices pa
 9. [Scénarios de démonstration](#9-scénarios-de-démonstration)
 10. [Extension choisie](#10-extension-choisie)
 11. [Problèmes connus](#11-problèmes-connus)
+12. [Index des captures](#12-index-des-captures)
 
 ---
 
 ## 1. Architecture
 
-![Architecture E-Bank](docs/captures/00-architecture.png)
+![Architecture E-Bank](captures/20.png)
 
 Le schéma montre les deux parcours de dépôt, le rôle de Keycloak, l'appel des outils via MCP et les échanges Kafka.
 
@@ -64,7 +65,7 @@ demande puis après la décision du conseiller. La clé du message est la **réf
 
 Swagger du service de comptes (`http://localhost:8057/swagger-ui/index.html`) :
 
-![Swagger du service de comptes](docs/captures/03-swagger-accounts.jpg)
+![Swagger du service de comptes](captures/accounts-swagger.jpg)
 
 ## 3. Prérequis
 
@@ -174,9 +175,9 @@ docker exec -it kafka kafka-consumer-groups.sh --bootstrap-server localhost:9092
 
 Realm **`ebank`**, trois rôles de realm : `CLIENT`, `ADVISOR`, `BOT`.
 
-![Utilisateurs Keycloak](docs/captures/01-keycloak-users.png)
+![Utilisateurs Keycloak](captures/17.png)
 
-![Rôles du realm ebank](docs/captures/02-keycloak-roles.png)
+![Rôles du realm ebank](captures/18.png)
 
 Règles appliquées **côté serveur** (Spring Security, `@PreAuthorize` / `hasRole`) :
 
@@ -203,7 +204,7 @@ Données fictives uniquement.
 
 Swagger : `http://localhost:8084/swagger-ui/index.html`
 
-![Endpoints du credit-service](docs/captures/04-swagger-credit-endpoints.png)
+![Endpoints du credit-service](captures/8.png)
 
 | Méthode | Chemin | Rôle requis | Description |
 |---|---|---|---|
@@ -222,17 +223,17 @@ Swagger : `http://localhost:8084/swagger-ui/index.html`
 
 Le client saisit le montant et la durée, vérifie le récapitulatif, puis confirme le dépôt.
 
-![Formulaire de demande](docs/captures/05-angular-formulaire-depot.png)
+![Formulaire de demande](captures/9.png)
 
-![Étape de confirmation](docs/captures/06-angular-confirmation.png)
+![Étape de confirmation](captures/10.png)
 
-![Demande enregistrée avec sa référence](docs/captures/07-angular-depot-enregistre.png)
+![Demande enregistrée avec sa référence](captures/11.png)
 
 Le même dépôt côté API (Swagger), avec le canal `ANGULAR` et le statut `PENDING` :
 
-![POST /api/credits](docs/captures/08-swagger-post-credit.png)
+![POST /api/credits](captures/1.png)
 
-![GET /api/credits/{reference}](docs/captures/09-swagger-get-reference.png)
+![GET /api/credits/{reference}](captures/2.png)
 
 ### Scénario 2 – Dépôt depuis Telegram (même compte client)
 
@@ -245,31 +246,31 @@ Le client demande un crédit au bot ; le bot récapitule la demande et attend un
 
 `advisor1` voit les demandes de `client1` (canaux Angular et Telegram), avec les compteurs du tableau de bord.
 
-![Espace conseiller](docs/captures/12-conseiller-liste.png)
+![Espace conseiller](captures/13.png)
 
-![Liste complète côté API](docs/captures/15-swagger-all.png)
+![Liste complète côté API](captures/4.png)
 
 ### Scénario 4 – Traiter la demande Telegram et vérifier les mises à jour
 
 Le conseiller accepte ou refuse en saisissant un **motif obligatoire**. Le tableau de bord se met à jour
 (ici : 1 en attente, 1 acceptée, 1 refusée) :
 
-![Espace conseiller après décision](docs/captures/13-conseiller-apres-decision.png)
+![Espace conseiller après décision](captures/14.png)
 
-![Tableau de bord (API)](docs/captures/16-swagger-dashboard.png)
+![Tableau de bord (API)](captures/5.png)
 
 Le client retrouve le nouveau statut et le motif dans son espace :
 
-![Mes demandes de crédit](docs/captures/10-angular-mes-demandes.png)
+![Mes demandes de crédit](captures/12.png)
 
-![GET /api/credits/mine](docs/captures/11-swagger-mine.png)
+![GET /api/credits/mine](captures/6.png)
 
 ### Scénario 5 – Contrôle des droits côté API
 
 Un utilisateur sans le rôle `ADVISOR` qui appelle `PUT /api/credits/{reference}/decision` reçoit un **403**
 (`insufficient_scope`) :
 
-![403 sur la décision](docs/captures/14-api-403-decision.png)
+![403 sur la décision](captures/3.png)
 
 À vérifier et à illustrer :
 
@@ -309,13 +310,13 @@ public List<CreditRequest> getCreditRequests(
 
 Côté API, l'endpoint correspondant est `GET /api/credits/bot/mine/{ownerSub}` :
 
-![GET /api/credits/bot/mine/{ownerSub}](docs/captures/19-swagger-bot-mine.png)
+![GET /api/credits/bot/mine/{ownerSub}](captures/7.png)
 
 Le chatbot est accessible depuis Angular (page *Bot*) et depuis Telegram :
 
-![Chatbot dans Angular](docs/captures/17-angular-bot.png)
+![Chatbot dans Angular](captures/15.png)
 
-![Chatbot Telegram](docs/captures/18-telegram-bot.png)
+![Chatbot Telegram](captures/16.png)
 
 ## 11. Problèmes connus
 
@@ -324,3 +325,32 @@ Le chatbot est accessible depuis Angular (page *Bot*) et depuis Telegram :
 - Pour la démonstration, le chatbot utilise un client fixe (`ebank.demo-owner-sub`). Une vraie correspondance entre
   le `chatId` Telegram et le `sub` Keycloak reste à mettre en place.
 - Le jeton Telegram est fourni par une variable ou une propriété et ne doit jamais être commité.
+
+---
+
+## 12. Index des captures
+
+Toutes les captures sont dans le dossier [`captures/`](captures/).
+
+| Fichier | Contenu | Section |
+|---|---|---|
+| `1.png` | Swagger : `POST /api/credits` (dépôt, canal ANGULAR, statut PENDING) | 9 – Scénario 1 |
+| `2.png` | Swagger : `GET /api/credits/{reference}` | 9 – Scénario 1 |
+| `3.png` | Swagger : `PUT /api/credits/{reference}/decision` refusé (403, `insufficient_scope`) | 9 – Scénario 5 |
+| `4.png` | Swagger : `GET /api/credits` (toutes les demandes, côté conseiller) | 9 – Scénario 3 |
+| `5.png` | Swagger : `GET /api/credits/dashboard` (compteurs et délai moyen) | 9 – Scénario 4 |
+| `6.png` | Swagger : `GET /api/credits/mine` (demandes du client) | 9 – Scénario 4 |
+| `7.png` | Swagger : `GET /api/credits/bot/mine/{ownerSub}` (appel du chatbot) | 10 |
+| `8.png` | Swagger : liste des endpoints du `credit-controller` | 8 |
+| `9.png` | Angular : formulaire de demande de crédit | 9 – Scénario 1 |
+| `10.png` | Angular : étape de confirmation du dépôt | 9 – Scénario 1 |
+| `11.png` | Angular : demande enregistrée avec sa référence | 9 – Scénario 1 |
+| `12.png` | Angular : « Mes demandes de crédit » (client1) | 9 – Scénario 4 |
+| `13.png` | Angular : espace conseiller avant décision | 9 – Scénario 3 |
+| `14.png` | Angular : espace conseiller après refus d'une demande | 9 – Scénario 4 |
+| `15.png` | Angular : page Bot (chatbot) | 10 |
+| `16.png` | Telegram : conversation avec le bot, consultation des demandes | 10 |
+| `17.png` | Keycloak : utilisateurs du realm `ebank` | 6 |
+| `18.png` | Keycloak : rôles du realm (`ADVISOR`, `BOT`, `CLIENT`) | 6 |
+| `accounts-swagger.jpg` | Swagger du service de comptes (8057) | 2 |
+| `20.png` | Schéma d'architecture | 1 |
