@@ -195,10 +195,10 @@ Données fictives uniquement.
 
 | Utilisateur | Rôle | Mot de passe |
 |---|---|---|
-| `client1` | `CLIENT` | `<à renseigner>` |
-| `client2` | `CLIENT` | `<à renseigner>` |
-| `advisor1` | `ADVISOR` | `<à renseigner>` |
-| `botuser` | `BOT` | `<à renseigner>` |
+| `client1` | `CLIENT` | `<1234>` |
+| `client2` | `CLIENT` | `<1234>` |
+| `advisor1` | `ADVISOR` | `<1234>` |
+| `botuser` | `BOT` | `<1234>` |
 
 ## 8. API du service de crédit
 
@@ -235,14 +235,7 @@ Le même dépôt côté API (Swagger), avec le canal `ANGULAR` et le statut `PEN
 
 ![GET /api/credits/{reference}](captures/2.png)
 
-### Scénario 2 – Dépôt depuis Telegram (même compte client)
-
-Le client demande un crédit au bot ; le bot récapitule la demande et attend une **confirmation** avant d'appeler
-`POST /api/credits/bot`.
-
-> 📸 *Capture à ajouter : conversation Telegram de dépôt + confirmation, puis demande avec le canal `TELEGRAM`.*
-
-### Scénario 3 – Retrouver les deux demandes côté conseiller
+### Scénario 2 – Retrouver les deux demandes côté conseiller
 
 `advisor1` voit les demandes de `client1` (canaux Angular et Telegram), avec les compteurs du tableau de bord.
 
@@ -250,7 +243,7 @@ Le client demande un crédit au bot ; le bot récapitule la demande et attend un
 
 ![Liste complète côté API](captures/4.png)
 
-### Scénario 4 – Traiter la demande Telegram et vérifier les mises à jour
+### Scénario 3 – Traiter la demande Telegram et vérifier les mises à jour
 
 Le conseiller accepte ou refuse en saisissant un **motif obligatoire**. Le tableau de bord se met à jour
 (ici : 1 en attente, 1 acceptée, 1 refusée) :
@@ -265,37 +258,22 @@ Le client retrouve le nouveau statut et le motif dans son espace :
 
 ![GET /api/credits/mine](captures/6.png)
 
-### Scénario 5 – Contrôle des droits côté API
+### Scénario 4 – Contrôle des droits côté API
 
 Un utilisateur sans le rôle `ADVISOR` qui appelle `PUT /api/credits/{reference}/decision` reçoit un **403**
 (`insufficient_scope`) :
 
 ![403 sur la décision](captures/3.png)
 
-À vérifier et à illustrer :
 
-- [ ] `client2` appelle `GET /api/credits/{reference}` sur une demande de `client1` → **403**
-- [ ] un client appelle `GET /api/credits/dashboard` → **403**
-- [ ] un client appelle `PUT /api/credits/{reference}/decision` → **403** (capture ci-dessus)
 
-> 📸 *Captures à ajouter pour les deux premiers cas.*
-
-### Scénario 6 – Dépôt Telegram interrompu avant confirmation
-
-Démarrer un dépôt sur Telegram, **ne pas confirmer**, puis vérifier dans l'espace conseiller et en base qu'aucune
-demande n'a été créée.
-
-> 📸 *Capture à ajouter.*
-
-### Scénario 7 – Notifications Kafka, arrêt du consommateur et rejeu
+### Scénario 5 – Notifications Kafka, arrêt du consommateur et rejeu
 
 1. Arrêter le `notification-service`.
 2. Prendre une décision sur une demande (conseiller).
 3. Redémarrer le `notification-service` : le client voit sa notification dans Angular.
 4. Rejouer le même événement (producteur console avec le même `eventId`, ou reset des offsets) : **aucun doublon**.
 
-> 📸 *Captures à ajouter : console Kafka avec la clé affichée, notification dans Angular, nombre de notifications
-> inchangé après le rejeu.*
 
 ## 10. Extension choisie
 
@@ -328,29 +306,3 @@ Le chatbot est accessible depuis Angular (page *Bot*) et depuis Telegram :
 
 ---
 
-## 12. Index des captures
-
-Toutes les captures sont dans le dossier [`captures/`](captures/).
-
-| Fichier | Contenu | Section |
-|---|---|---|
-| `1.png` | Swagger : `POST /api/credits` (dépôt, canal ANGULAR, statut PENDING) | 9 – Scénario 1 |
-| `2.png` | Swagger : `GET /api/credits/{reference}` | 9 – Scénario 1 |
-| `3.png` | Swagger : `PUT /api/credits/{reference}/decision` refusé (403, `insufficient_scope`) | 9 – Scénario 5 |
-| `4.png` | Swagger : `GET /api/credits` (toutes les demandes, côté conseiller) | 9 – Scénario 3 |
-| `5.png` | Swagger : `GET /api/credits/dashboard` (compteurs et délai moyen) | 9 – Scénario 4 |
-| `6.png` | Swagger : `GET /api/credits/mine` (demandes du client) | 9 – Scénario 4 |
-| `7.png` | Swagger : `GET /api/credits/bot/mine/{ownerSub}` (appel du chatbot) | 10 |
-| `8.png` | Swagger : liste des endpoints du `credit-controller` | 8 |
-| `9.png` | Angular : formulaire de demande de crédit | 9 – Scénario 1 |
-| `10.png` | Angular : étape de confirmation du dépôt | 9 – Scénario 1 |
-| `11.png` | Angular : demande enregistrée avec sa référence | 9 – Scénario 1 |
-| `12.png` | Angular : « Mes demandes de crédit » (client1) | 9 – Scénario 4 |
-| `13.png` | Angular : espace conseiller avant décision | 9 – Scénario 3 |
-| `14.png` | Angular : espace conseiller après refus d'une demande | 9 – Scénario 4 |
-| `15.png` | Angular : page Bot (chatbot) | 10 |
-| `16.png` | Telegram : conversation avec le bot, consultation des demandes | 10 |
-| `17.png` | Keycloak : utilisateurs du realm `ebank` | 6 |
-| `18.png` | Keycloak : rôles du realm (`ADVISOR`, `BOT`, `CLIENT`) | 6 |
-| `accounts-swagger.jpg` | Swagger du service de comptes (8057) | 2 |
-| `20.png` | Schéma d'architecture | 1 |
